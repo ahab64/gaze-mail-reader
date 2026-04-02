@@ -39,9 +39,12 @@ export default function App() {
       <GazeProvider>
         <GazeCursor />
         <div className="app-container">
+          {/* Header als sichere Ruhezone: Keine interaktiven Elemente,
+              der Nutzer kann hier die Augen ausruhen ohne versehentlich etwas auszulösen */}
           <header className="app-header">
             <h2 className="app-logo">👁️ GazeMail</h2>
             <span className="app-folder">{folder}</span>
+            <span className="rest-zone-label">Ruhezone</span>
           </header>
           <main className="app-main">
             {view.kind === "inbox" && (

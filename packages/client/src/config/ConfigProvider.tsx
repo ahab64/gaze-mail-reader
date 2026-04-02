@@ -11,6 +11,8 @@ export interface GazeMailConfig {
   dwell: {
     mailCard: number;
     backButton: number;
+    /** Dwell-Zeit für den Vorlesen-Button (ms) */
+    speakButton: number;
     pagination: number;
     /** Dwell-Zeit für Scroll-Pfeil-Buttons (ms) */
     arrowButtons: number;
@@ -59,7 +61,7 @@ export interface GazeMailConfig {
 }
 
 const DEFAULT_CONFIG: GazeMailConfig = {
-  dwell: { mailCard: 1300, backButton: 1000, pagination: 1500, arrowButtons: 800, tolerance: 30, dwellBarHeight: 6, useNativeDwell: false },
+  dwell: { mailCard: 1300, backButton: 1000, speakButton: 1200, pagination: 1500, arrowButtons: 800, tolerance: 30, dwellBarHeight: 10, useNativeDwell: false },
   scroll: { edgeSize: 150, speed: 2, edgeScrollEnabled: true, useArrowButtons: false, arrowWidth: 80, arrowHeight: 120 },
   cursor: {
     size: 75,
@@ -107,6 +109,7 @@ export function useConfigReload(): () => Promise<void> {
 
 export function ConfigProvider({ children }: { children: ReactNode }) {
   const [config, setConfig] = useState<GazeMailConfig>(DEFAULT_CONFIG);
+  const [configError, setConfigError] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -114,9 +117,12 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
       if (res.ok) {
         const data = await res.json();
         setConfig(data);
+        setConfigError(false);
+      } else {
+        setConfigError(true);
       }
     } catch {
-      // keep defaults
+      setConfigError(true);
     }
   }, []);
 
@@ -143,6 +149,18 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
 
   return (
     <ConfigContext.Provider value={{ config, reload: load }}>
+      {/* Visueller Hinweis für Betreuer: Config konnte nicht geladen werden */}
+      {configError && (
+        <div style={{
+          background: "#7f1d1d",
+          color: "#fecaca",
+          padding: "0.5rem 1rem",
+          fontSize: "0.9rem",
+          textAlign: "center",
+        }}>
+          ⚠ Konfiguration konnte nicht geladen werden — Standardwerte aktiv
+        </div>
+      )}
       {children}
     </ConfigContext.Provider>
   );

@@ -59,6 +59,13 @@ export function GazeProvider({ children }: { children: ReactNode }) {
     isMouseFallback: false,
   });
 
+  // Refs für Smoothing-Wert, damit der WebSocket-Handler immer den aktuellen
+  // Config-Wert verwendet, ohne dass die gesamte Verbindung neu aufgebaut wird
+  const smoothingRef = useRef(smoothing);
+  useEffect(() => {
+    smoothingRef.current = smoothing;
+  }, [smoothing]);
+
   // Exponentielles Smoothing: Refs statt State, um bei jedem Frame
   // ohne Re-Render glätten zu können (Performance-kritisch bei 60fps Gaze-Stream)
   const smoothX = useRef(0);
@@ -84,8 +91,8 @@ export function GazeProvider({ children }: { children: ReactNode }) {
           const rawY = data.y * window.innerHeight;
           // Exponentielles Smoothing: Je kleiner der Wert (config.smoothing),
           // desto glatter die Bewegung — wichtig für Nutzer mit instabilem Blick
-          smoothX.current += (rawX - smoothX.current) * smoothing;
-          smoothY.current += (rawY - smoothY.current) * smoothing;
+          smoothX.current += (rawX - smoothX.current) * smoothingRef.current;
+          smoothY.current += (rawY - smoothY.current) * smoothingRef.current;
           lastWsData.current = Date.now();
 
           setGaze({

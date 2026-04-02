@@ -143,16 +143,13 @@ function MailCard({
     onSelect(mail.uid);
   }, [mail.uid, onSelect]);
 
-  const { ref, dwellState } = useDwellClick<HTMLDivElement>({
+  // handleClick vom Hook verwenden — verhindert Doppelauslösung
+  // und stellt sicher, dass die Logik konsistent mit allen anderen Komponenten ist
+  const { ref, dwellState, handleClick } = useDwellClick<HTMLDivElement>({
     onActivate: handleActivate,
     dwellTime: config.dwell.mailCard,
     enabled: dwellEnabled,
   });
-
-  // Im nativen Modus (I-Series): Windows Control erzeugt den Klick
-  const handleClick = () => {
-    if (config.dwell.useNativeDwell) handleActivate();
-  };
 
   const dateStr = mail.date
     ? new Date(mail.date).toLocaleDateString("de-DE", {

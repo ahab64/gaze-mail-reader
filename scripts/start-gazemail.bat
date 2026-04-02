@@ -2,11 +2,16 @@
 :: GazeMail Reader — Windows Startup Script
 :: Für Tobii Dynavox I-Series Deployment
 ::
-:: Dieses Script:
+:: Dieses Script übernimmt das komplette Setup und den Start:
 :: 1. Prüft ob Node.js installiert ist (installiert es bei Bedarf)
-:: 2. Prüft ob GazeMail bereits läuft (verhindert Doppelstart)
-:: 3. Startet den Node.js Server (API + statische Dateien)
-:: 4. Öffnet den Browser (mit sichtbarer Taskleiste, kein Kiosk-Modus)
+:: 2. Prüft ob Abhängigkeiten installiert sind (npm install bei Bedarf)
+:: 3. Prüft ob der Build existiert (npm run build bei Bedarf)
+:: 4. Prüft ob GazeMail bereits läuft (verhindert Doppelstart)
+:: 5. Startet den Node.js Server (API + statische Dateien)
+:: 6. Öffnet den Browser (mit sichtbarer Taskleiste, kein Kiosk-Modus)
+::
+:: Flags:
+::   --rebuild    Erzwingt einen neuen Build (auch wenn bereits vorhanden)
 ::
 :: Installation:
 ::   Kopiere eine Verknüpfung zu dieser Datei nach:
@@ -15,6 +20,10 @@
 
 set "GAZEMAIL_DIR=%~dp0.."
 cd /d "%GAZEMAIL_DIR%"
+
+:: Flag-Verarbeitung
+set "FORCE_REBUILD=0"
+if "%~1"=="--rebuild" set "FORCE_REBUILD=1"
 
 :: ========================================
 :: Schritt 1: Prüfen ob Node.js installiert ist
@@ -59,7 +68,45 @@ if %errorlevel% neq 0 (
 )
 
 :: ========================================
-:: Schritt 2: Prüfen ob GazeMail bereits läuft
+:: Schritt 2: Abhängigkeiten prüfen (npm install)
+:: ========================================
+if not exist "%GAZEMAIL_DIR%\node_modules" (
+    echo Abhaengigkeiten werden installiert...
+    call npm install
+    if %errorlevel% neq 0 (
+        echo FEHLER: npm install fehlgeschlagen.
+        pause
+        exit /b 1
+    )
+    echo Abhaengigkeiten installiert.
+)
+
+:: ========================================
+:: Schritt 3: Build prüfen (npm run build)
+:: ========================================
+:: Build nötig wenn: Server-Dist fehlt ODER Client-Dist fehlt ODER --rebuild Flag
+set "NEEDS_BUILD=0"
+if not exist "%GAZEMAIL_DIR%\packages\server\dist\index.js" set "NEEDS_BUILD=1"
+if not exist "%GAZEMAIL_DIR%\packages\client\dist\index.html" set "NEEDS_BUILD=1"
+if "%FORCE_REBUILD%"=="1" set "NEEDS_BUILD=1"
+
+if "%NEEDS_BUILD%"=="1" (
+    if "%FORCE_REBUILD%"=="1" (
+        echo Build wird erzwungen (--rebuild)...
+    ) else (
+        echo Build nicht vorhanden. Baue GazeMail...
+    )
+    call npm run build
+    if %errorlevel% neq 0 (
+        echo FEHLER: Build fehlgeschlagen.
+        pause
+        exit /b 1
+    )
+    echo Build erfolgreich.
+)
+
+:: ========================================
+:: Schritt 4: Prüfen ob GazeMail bereits läuft
 :: ========================================
 curl -s http://localhost:3001/api/folders >nul 2>&1
 if %errorlevel%==0 (
@@ -68,7 +115,7 @@ if %errorlevel%==0 (
 )
 
 :: ========================================
-:: Schritt 3: Server starten (im Hintergrund)
+:: Schritt 5: Server starten (im Hintergrund)
 :: ========================================
 start /min "GazeMail Server" cmd /c "node packages\server\dist\index.js"
 
@@ -80,7 +127,7 @@ curl -s http://localhost:3001/api/folders >nul 2>&1
 if errorlevel 1 goto wait_loop
 
 :: ========================================
-:: Schritt 4: Browser öffnen
+:: Schritt 6: Browser öffnen
 :: ========================================
 :open_browser
 

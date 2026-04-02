@@ -2,10 +2,11 @@
   "dwell": {
     "mailCard": 1300,
     "backButton": 1000,
+    "speakButton": 1200,
     "pagination": 1500,
     "arrowButtons": 800,
     "tolerance": 30,
-    "dwellBarHeight": 6,
+    "dwellBarHeight": 10,
     "useNativeDwell": false
   },
   "scroll": {

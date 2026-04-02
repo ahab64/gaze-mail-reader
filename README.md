@@ -253,7 +253,25 @@ Für Nutzer, denen das Rand-Scrollen schwer fällt, gibt es eine alternative Scr
 }
 ```
 
-Zwei große ▲/▼-Buttons erscheinen am linken Rand. Beim Verweilen mit dem Blick wird kontinuierlich gescrollt.
+Zwei große ▲/▼-Buttons erscheinen am rechten Bildrand. Bei jedem Dwell-Klick springt die Ansicht genau eine Mail-Karte weiter. Solange ein Pfeil angeschaut wird, werden die Mails im Hintergrund nicht versehentlich ausgelöst.
+
+Zusätzliche Scroll-Config-Parameter:
+
+```json
+"scroll": {
+  "useArrowButtons": true,
+  "edgeScrollEnabled": false,
+  "arrowWidth": 80,
+  "arrowHeight": 120
+}
+```
+
+| Parameter | Beschreibung |
+|-----------|-------------|
+| `edgeScrollEnabled` | Rand-Scrollen an/aus (kann zusammen mit Pfeilen oder allein genutzt werden) |
+| `arrowWidth` | Breite der Pfeil-Buttons in Pixel |
+| `arrowHeight` | Höhe der Pfeil-Buttons in Pixel |
+| `dwell.arrowButtons` | Dwell-Zeit für die Pfeile (unabhängig von anderen Dwell-Zeiten) |
 
 #### Vorlesen (Text-to-Speech)
 
@@ -288,8 +306,9 @@ Die App erkennt automatisch, dass kein WebSocket-Gaze-Stream aktiv ist, und nutz
 | **Tobii Dynavox I-Series** | I-13 oder I-16 mit eingebautem Eye Tracker |
 | **Windows 10** | Auf dem Gerät installiert |
 | **Tobii Dynavox Gaze Interaction** | Installiert und kalibriert |
-| **Node.js** | ≥ 18 LTS — [nodejs.org](https://nodejs.org) |
 | **Stabile Internetverbindung** | WLAN oder Ethernet (für GMX IMAP-Zugriff) |
+
+> **Node.js wird nicht vorab benötigt** — das Startup-Script installiert Node.js automatisch, falls es noch nicht vorhanden ist (via `winget` oder MSI-Download).
 
 ### Schritt 1 — App auf das Gerät kopieren
 
@@ -302,19 +321,7 @@ git clone <repository-url> C:\GazeMail
 # Option B: ZIP-Datei entpacken nach C:\GazeMail\
 ```
 
-### Schritt 2 — Abhängigkeiten installieren & bauen
-
-```powershell
-cd C:\GazeMail
-npm install
-npm run build
-```
-
-`npm run build` erzeugt:
-- **Client:** Statische Dateien in `packages\client\dist\`
-- **Server:** Kompiliertes JavaScript in `packages\server\dist\`
-
-### Schritt 3 — Umgebungsvariablen konfigurieren
+### Schritt 2 — Umgebungsvariablen konfigurieren
 
 ```powershell
 copy .env.example .env
@@ -334,7 +341,7 @@ TOBII_BRIDGE_PATH=
 PORT=3001
 ```
 
-### Schritt 4 — Windows Control konfigurieren
+### Schritt 3 — Windows Control konfigurieren
 
 > **Wichtig:** GazeMail unterstützt zwei Dwell-Click-Modi (über `dwell.useNativeDwell` in `gazemail.config.json`):
 
@@ -356,24 +363,34 @@ Für Situationen, in denen die eigene Dwell-Logik bevorzugt wird (z.B. feinere K
 
 > **Achtung bei Modus B:** Wenn Dwell-Click in Windows Control deaktiviert ist, können andere Programme und Websites nicht mehr per Blick bedient werden — nur GazeMail funktioniert.
 
-### Schritt 5 — Testen
+### Schritt 4 — Testen
 
-```powershell
-cd C:\GazeMail
-npm run start
-```
+Doppelklick auf `scripts\start-gazemail.bat` — das Script:
 
-Öffne **http://localhost:3001** im Browser. Die App lädt als SPA — kein separater Vite-Dev-Server nötig. Der Mauszeiger (gesteuert durch Windows Control) sollte den blauen Gaze-Cursor bewegen und Dwell-Clicks auslösen.
+1. Prüft ob **Node.js** installiert ist (installiert es automatisch falls nicht)
+2. Installiert **Abhängigkeiten** (`npm install`) falls `node_modules` fehlt
+3. **Baut die App** (`npm run build`) falls der Build fehlt
+4. Prüft ob **GazeMail bereits läuft** (verhindert Doppelstart)
+5. Startet den **Server** im Hintergrund
+6. Öffnet den **Browser** (Edge → Chrome → Standard-Browser)
 
-### Schritt 6 — Autostart einrichten
+> **Tipp:** Mit `scripts\start-gazemail.bat --rebuild` kann ein Neubauen erzwungen werden (z.B. nach einem Update).
 
-Das mitgelieferte Script `scripts\start-gazemail.bat` startet den Server und öffnet den Browser im maximierten Fenster (kein Kiosk-Modus, Taskleiste bleibt sichtbar).
+Der Mauszeiger (gesteuert durch Windows Control) sollte den blauen Gaze-Cursor bewegen und Dwell-Clicks auslösen.
+
+> **Tipp:** Wenn GazeMail bereits läuft und das Script erneut ausgeführt wird, öffnet es nur ein neues Browserfenster — der Server wird nicht doppelt gestartet.
+
+### Schritt 5 — Autostart einrichten
+
+Das mitgelieferte Script `scripts\start-gazemail.bat` übernimmt das **komplette Setup und den Start** — von der Node.js-Installation über den Build bis zum Browserstart. Es muss nichts manuell installiert oder gebaut werden.
 
 Das Script prüft automatisch:
-1. **Ob Node.js installiert ist** — falls nicht, wird es automatisch via `winget` oder MSI-Download installiert
-2. **Ob GazeMail bereits läuft** — falls ja, wird nur der Browser geöffnet (kein Doppelstart)
-3. **Server starten** — nur wenn noch nicht aktiv
-4. **Browser öffnen** — Edge bevorzugt, sonst Chrome, sonst Standard-Browser
+1. **Node.js** — installiert es via `winget` oder MSI falls nicht vorhanden
+2. **Abhängigkeiten** — führt `npm install` aus falls `node_modules` fehlt
+3. **Build** — führt `npm run build` aus falls die Build-Artefakte fehlen
+4. **Doppelstart** — falls GazeMail bereits läuft, wird nur der Browser geöffnet
+5. **Server starten** — nur wenn noch nicht aktiv
+6. **Browser öffnen** — Edge bevorzugt, sonst Chrome, sonst Standard-Browser
 
 **Autostart bei Windows-Anmeldung:**
 
@@ -388,7 +405,8 @@ Das Script prüft automatisch:
 - **Kalibrierung:** Die Blick-Kalibrierung erfolgt über die Tobii Dynavox Software — muss vor der ersten Nutzung durchgeführt sein
 - **Kiosk-Modus:** Das Startup-Script öffnet den Browser standardmäßig **maximiert mit sichtbarer Taskleiste** (kein Kiosk-Modus) — damit bleibt die Taskleiste für Blicksteuerungs-Nutzer erreichbar. Für Kiosk-Modus den Parameter `--start-maximized` durch `--kiosk` ersetzen im Script.
 - **Kein Cloudflare nötig:** Die App läuft vollständig lokal. Remote-Hosting ist nicht sinnvoll, da der Eye Tracker lokal am Gerät ist und HTTPS-Seiten nicht zu `ws://localhost` verbinden können (Mixed-Content-Blockade)
-- **Updates:** App aktualisieren mit `git pull && npm install && npm run build`, dann Server neu starten
+- **Updates:** App aktualisieren mit `git pull`, dann `start-gazemail.bat --rebuild` ausführen
+- **Doppelstart-Schutz:** Das Startup-Script erkennt automatisch ob GazeMail bereits läuft und startet den Server nicht erneut
 
 ---
 
@@ -399,7 +417,7 @@ GazeMail kann direkt aus einem **Tobii Dynavox Communicator 5** Seitenset heraus
 ### Voraussetzung
 
 - GazeMail ist fertig installiert und gebaut (siehe [Abschnitt C](#c-deployment-auf-tobii-dynavox-i-series))
-- Der GazeMail-Server muss laufen, **bevor** der Button gedrückt wird (siehe [Autostart](#schritt-6--autostart-einrichten) oder manuell `npm run start`)
+- Der GazeMail-Server muss laufen, **bevor** der Button gedrückt wird (siehe [Autostart](#schritt-5--autostart-einrichten) oder manuell `npm run start`)
 
 ### Schritt 1 — Button im Seitenset anlegen
 
@@ -620,9 +638,11 @@ Die Datei `gazemail.config.json` im Projektroot steuert das gesamte Verhalten un
   "dwell": {
     "mailCard": 1300,       // Wie lange auf E-Mail schauen zum Öffnen
     "backButton": 1000,     // Wie lange auf "Zurück" schauen
+    "speakButton": 1200,    // Wie lange auf "Vorlesen" schauen
     "pagination": 1500,     // Wie lange auf Seiten-Navigation schauen
+    "arrowButtons": 800,    // Wie lange auf Scroll-Pfeile schauen
     "tolerance": 30,        // Toleranz in Pixel um Elemente herum
-    "dwellBarHeight": 6,    // Höhe des Fortschrittsbalkens in Pixel
+    "dwellBarHeight": 10,   // Höhe des Fortschrittsbalkens in Pixel
     "useNativeDwell": true  // true = Windows Control Dwell-Click nutzen (I-Series)
                              // false = Eigene Dwell-Logik (Eye Tracker 5 / Entwicklung)
   },
@@ -631,7 +651,10 @@ Die Datei `gazemail.config.json` im Projektroot steuert das gesamte Verhalten un
   "scroll": {
     "edgeSize": 150,        // Randzone in Pixel (wo Scrollen beginnt)
     "speed": 2,             // Scroll-Geschwindigkeit (Pixel pro Frame)
-    "useArrowButtons": false // true = Pfeil-Buttons am linken Rand statt Rand-Scroll
+    "edgeScrollEnabled": true, // false = Rand-Scrollen deaktiviert
+    "useArrowButtons": false, // true = Pfeil-Buttons am rechten Rand
+    "arrowWidth": 80,       // Breite der Pfeil-Buttons (px)
+    "arrowHeight": 120      // Höhe der Pfeil-Buttons (px)
   },
 
   // Blick-Cursor Darstellung
@@ -681,8 +704,11 @@ Die Datei `gazemail.config.json` im Projektroot steuert das gesamte Verhalten un
 | Langsameres Scrollen | `scroll.speed` auf 1 reduzieren |
 | Größerer Cursor | `cursor.size` auf 100 |
 | Mehr Abstand zwischen Karten | `ui.cardGap` auf 32 |
-| Dickerer Fortschrittsbalken | `dwell.dwellBarHeight` auf 8 |
-| Pfeil-Buttons statt Rand-Scroll | `scroll.useArrowButtons` auf `true` |
+| Dickerer Fortschrittsbalken | `dwell.dwellBarHeight` auf 12 |
+| Vorlesen-Dwell kürzer | `dwell.speakButton` auf 800 |
+| Pfeil-Buttons statt Rand-Scroll | `scroll.useArrowButtons` auf `true`, `scroll.edgeScrollEnabled` auf `false` |
+| Größere Scroll-Pfeile | `scroll.arrowWidth` auf 100, `scroll.arrowHeight` auf 160 |
+| Schnellere Pfeil-Reaktion | `dwell.arrowButtons` auf 500 |
 
 **API-Zugriff auf die Config:**
 

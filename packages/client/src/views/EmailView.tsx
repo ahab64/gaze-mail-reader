@@ -66,7 +66,7 @@ export function EmailView({ uid, folder, onBack }: EmailViewProps) {
   const { ref: speakRef, dwellState: speakDwell, handleClick: speakClick } =
     useDwellClick<HTMLButtonElement>({
       onActivate: handleSpeak,
-      dwellTime: config.dwell.backButton,
+      dwellTime: config.dwell.speakButton,
     });
 
   useEffect(() => {
@@ -82,8 +82,22 @@ export function EmailView({ uid, folder, onBack }: EmailViewProps) {
       .finally(() => setLoading(false));
   }, [uid, folder]);
 
+  // Layout-Schutz: Gleiche Struktur wie geladene Ansicht
+  // verhindert UI-Sprung beim Übergang Loading → Loaded
   if (loading) {
-    return <div className="loading">E-Mail wird geladen...</div>;
+    return (
+      <div className="email-view-wrapper">
+        <div className="top-bar">
+          <div
+            className="back-button"
+            style={{ minHeight: config.ui.backButtonMinHeight, opacity: 0.5 }}
+          >
+            ← Zurück zum Posteingang
+          </div>
+        </div>
+        <div className="loading">E-Mail wird geladen...</div>
+      </div>
+    );
   }
 
   if (error || !mail) {
@@ -102,15 +116,19 @@ export function EmailView({ uid, folder, onBack }: EmailViewProps) {
 
   // Sicherheit: Bevorzugt Text-Body (sicher), HTML nur als Fallback
   // mit strikter DOMPurify-Whitelist (verhindert XSS aus E-Mail-Inhalten)
+  // Sicherheit: "style" aus ALLOWED_ATTR entfernt — verhindert CSS-Injection
+  // (bösartige E-Mail könnte sonst per style="position:fixed" die UI überdecken).
+  // "a" aus ALLOWED_TAGS entfernt — Links sind per Augensteuerung nicht erreichbar
+  // (zu klein, kein Dwell-Feedback). Linktext bleibt sichtbar, nur <a>-Tag wird entfernt.
   const bodyHtml = mail.textBody
     ? `<pre style="white-space:pre-wrap;word-break:break-word;font-family:inherit;margin:0">${escapeHtml(mail.textBody)}</pre>`
     : DOMPurify.sanitize(mail.htmlBody, {
         ALLOWED_TAGS: [
           "p", "br", "div", "span", "b", "i", "u", "strong", "em",
-          "h1", "h2", "h3", "h4", "ul", "ol", "li", "a", "blockquote",
+          "h1", "h2", "h3", "h4", "ul", "ol", "li", "blockquote",
           "table", "tr", "td", "th", "thead", "tbody", "img",
         ],
-        ALLOWED_ATTR: ["href", "src", "alt", "style"],
+        ALLOWED_ATTR: ["href", "src", "alt"],
         ALLOW_DATA_ATTR: false,
       });
 

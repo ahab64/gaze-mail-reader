@@ -31,7 +31,7 @@
   --radius: 12px;
   --gap: 20px;
   --card-gap: 24px;
-  --dwell-bar-height: 6px;
+  --dwell-bar-height: 10px;
 }
 
 html {
@@ -66,7 +66,7 @@ body {
   gap: 1rem;
   padding: 1rem 2rem;
   background: #1a2332;
-  border-bottom: 1px solid #334155;
+  border-bottom: 2px solid #334155;
   flex-shrink: 0;
 }
 
@@ -79,6 +79,15 @@ body {
 .app-folder {
   color: var(--text-muted);
   font-size: 1rem;
+}
+
+/* Dezentes Label: Markiert den Header als sichere Ruhezone für die Augen */
+.rest-zone-label {
+  margin-left: auto;
+  color: #475569;
+  font-size: 0.8rem;
+  font-style: italic;
+  user-select: none;
 }
 
 .app-main {
@@ -131,16 +140,16 @@ body {
   border: 3px solid transparent;
   border-radius: var(--radius);
   padding: 1.2rem 1.5rem;
-  min-height: 110px;
+  min-height: 150px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 0.4rem;
   cursor: pointer;
   transition:
-    border-color 0.15s,
-    background 0.15s,
-    box-shadow 0.15s;
+    border-color 0.25s,
+    background 0.25s,
+    box-shadow 0.25s;
   overflow: hidden;
   user-select: none;
 }
@@ -354,6 +363,7 @@ body {
 /* ============ Vorlesen-Button ============ */
 .speak-button {
   position: relative;
+  margin-left: 3rem;  /* Großer Abstand zum Zurück-Button — verhindert versehentliches Auslösen */
   background: var(--bg-card);
   border: 3px solid var(--success);
   border-radius: var(--radius);
