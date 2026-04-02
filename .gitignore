@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env
+*.dll
+*.exe
+*.o
+*.tsbuildinfo

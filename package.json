@@ -1,0 +1,15 @@
+{
+  "name": "gaze-mail-reader",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:server": "npm -w packages/server run dev",
+    "dev:client": "npm -w packages/client run dev",
+    "build:client": "npm -w packages/client run build",
+    "build:server": "npm -w packages/server run build",
+    "build": "npm run build:client && npm run build:server",
+    "start": "npm -w packages/server run start"
+  }
+}

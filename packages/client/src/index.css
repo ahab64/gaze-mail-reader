@@ -1,0 +1,425 @@
+/* ============================================
+   GazeMail — Eye-Tracking Optimized Styles
+   ============================================
+   Design principles:
+   - Large click/gaze targets (min 100px height)
+   - High contrast (dark bg, light text)
+   - Large fonts (min 18px)
+   - Generous spacing between interactive elements
+   - Clear gaze feedback (glow, border changes)
+   ============================================ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #0f172a;
+  --bg-card: #1e293b;
+  --bg-card-hover: #334155;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-glow: rgba(59, 130, 246, 0.4);
+  --unread: #60a5fa;
+  --danger: #f87171;
+  --success: #34d399;
+  --radius: 12px;
+  --gap: 20px;
+  --card-gap: 24px;
+  --dwell-bar-height: 6px;
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* App Layout */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 2rem;
+  background: #1a2332;
+  border-bottom: 1px solid #334155;
+  flex-shrink: 0;
+}
+
+.app-logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.app-folder {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.app-main {
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Loading / Error */
+.loading,
+.error,
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  font-size: 1.3rem;
+  color: var(--text-muted);
+  padding: 2rem;
+}
+
+.error {
+  color: var(--danger);
+}
+
+/* ============ Inbox View ============ */
+.inbox-view {
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--gap);
+  scroll-behavior: smooth;
+}
+
+.inbox-title {
+  font-size: 1.5rem;
+  margin-bottom: 1rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.mail-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--card-gap);
+}
+
+/* Mail Card — large target for gaze */
+.mail-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  padding: 1.2rem 1.5rem;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+  overflow: hidden;
+  user-select: none;
+}
+
+.mail-card.unread {
+  border-left: 5px solid var(--unread);
+}
+
+.mail-card.gazed {
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.mail-from {
+  font-weight: 600;
+  font-size: 1.1rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-subject {
+  font-size: 1rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mail-card.unread .mail-subject {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.mail-date {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* Dwell progress bar inside cards/buttons */
+.dwell-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: var(--dwell-bar-height);
+  background: var(--accent);
+  border-radius: 0 var(--radius) 0 var(--radius);
+  transition: width 0.05s linear;
+}
+
+/* Pagination */
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  padding: 2rem 0;
+}
+
+.page-info {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+/* Dwell Button — large gaze target */
+.dwell-button {
+  position: relative;
+  background: var(--bg-card);
+  border: 3px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 1rem 2.5rem;
+  min-height: 70px;
+  min-width: 160px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.dwell-button.gazed {
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 20px var(--accent-glow);
+}
+
+/* ============ Email Detail View ============ */
+.email-view {
+  height: 100%;
+  overflow-y: auto;
+  padding: var(--gap);
+  scroll-behavior: smooth;
+}
+
+.back-button {
+  position: relative;
+  background: var(--bg-card);
+  border: 3px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  padding: 1rem 2rem;
+  min-height: 80px;
+  min-width: 180px;
+  cursor: pointer;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.back-button.gazed {
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.email-header {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #334155;
+}
+
+.email-subject {
+  font-size: 1.6rem;
+  margin-bottom: 0.8rem;
+  line-height: 1.3;
+}
+
+.email-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.email-meta strong {
+  color: var(--text);
+}
+
+.email-body {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--text);
+  max-width: 800px;
+}
+
+.email-body a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.email-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* ============ Sticky Top-Bar ============ */
+/* Immer am oberen Bildrand sichtbar — enthält Navigation und Aktionen.
+   Wichtig damit der Nutzer jederzeit zurück zum Posteingang oder nach
+   oben navigieren kann, ohne erst scrollen zu müssen. */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem var(--gap);
+  background: var(--bg);
+  border-bottom: 2px solid #334155;
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.inbox-view-wrapper,
+.email-view-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.inbox-view-wrapper > .inbox-view,
+.email-view-wrapper > .email-view {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ============ Vorlesen-Button ============ */
+.speak-button {
+  position: relative;
+  background: var(--bg-card);
+  border: 3px solid var(--success);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: 1.2rem;
+  font-weight: 700;
+  padding: 1rem 2rem;
+  min-height: 80px;
+  min-width: 180px;
+  cursor: pointer;
+  overflow: hidden;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.speak-button.gazed {
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 24px rgba(52, 211, 153, 0.4);
+}
+
+.speak-button.speaking {
+  border-color: var(--danger);
+  animation: pulse-speak 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse-speak {
+  0%, 100% { box-shadow: 0 0 8px rgba(248, 113, 113, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(248, 113, 113, 0.6); }
+}
+
+/* ============ Scroll-Pfeil-Buttons ============ */
+/* Alternative zum Rand-Scrollen: Große Pfeil-Buttons am linken Bildrand.
+   Werden über config.scroll.useArrowButtons aktiviert. */
+.scroll-arrows {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  z-index: 100;
+  padding: 0.5rem;
+}
+
+.scroll-arrow {
+  position: relative;
+  background: var(--bg-card);
+  border: 3px solid var(--accent);
+  border-radius: var(--radius) 0 0 var(--radius);
+  color: var(--text);
+  font-size: 2rem;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+  border-right: none;
+}
+
+.scroll-arrow.gazed {
+  background: var(--bg-card-hover);
+  box-shadow: 0 0 24px var(--accent-glow);
+}
